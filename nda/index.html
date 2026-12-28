@@ -1,0 +1,35 @@
+<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1"><title>صاحب الدعوة • تصريح فتح الرابط</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#082b28;color:#163d36;font:17px/1.8 Tahoma,Arial,sans-serif;padding:clamp(10px,4vw,42px)}main{max-width:710px;margin:auto;background:#fffbef;border:6px double #bc9658;padding:clamp(16px,5vw,46px);box-shadow:0 16px 50px #0004}header,footer,nav{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}header{color:#81622f;border-bottom:1px solid #cdbfaa;padding-bottom:14px;font-weight:bold;font-size:14px}i{font: bold 26px Georgia;letter-spacing:3px}h1{font-size:clamp(24px,5vw,34px);line-height:1.4;margin:20px 0 8px}h2{font-size:18px;margin:16px 0 0;color:#825919}p{margin:4px 0 10px}aside{border:3px double #a33a2e;color:#a33a2e;padding:3px 12px;transform:rotate(-4deg);font-size:14px;font-weight:bold}section{background:#ede9d9;border-inline-start:4px solid #ae8548;padding:12px;margin:18px 0}footer{border-top:1px dashed #aa976c;padding:15px 0;font-size:15px}small{display:block;color:#685d48}nav{margin-top:20px}button,nav a{flex:1 1 180px;font:bold 16px Tahoma,Arial;border:1px solid #134f43;background:transparent;color:#134f43;padding:15px 5px;border-radius:9px;text-align:center;cursor:pointer;text-decoration:none}nav a{background:#134f43;color:white}a{color:#116353}textarea{width:100%;height:150px}@media print{body{padding:0;background:white;font-size:14px}nav,textarea,output{display:none}main{box-shadow:none;padding:22px}}
+</style><main><article id="letter">
+<header><i>MO</i> دائرة مكافحة التسويف <aside>سرّي لحدّ ما تفتحه</aside></header>
+<h1>اتفاقية عدم الإفصاح (NDA)</h1>
+<b>ملف رقم ٠١ • قضية «هسّا بفتحه»</b>
+<p><b>الطرف الأول</b> محمد العقلة، صاحب موقع «تقاعدي» واللي صار بده يتقاعد من كثر ما بعت الرابط.</p>
+<p><b>الطرف الثاني</b> صاحب الدعوة، رئيس لجنة فحص الروابط عن بُعد، واللي بفحص الرابط من غير ما يفتحه.</p>
+<h2>المادة ١ • السرّ المحمي</h2>
+يتعهّد محمد بعدم الإفصاح عن راتب صاحبنا. ولضمان تنفيذ هذا البند، يا صاحبنا، لا تحكيلي راتبك أصلاً. اكبس «جرّب مثالاً» وخلّينا بحالنا.
+<h2>المادة ٢ • إثبات التجربة</h2>
+يمنح صاحبنا الموقع دقيقتين من وقته، وبعدين يبعت ملاحظة وحدة. عبارة «والله مرتب يا زلمة» ما بتنقبل إذا وصلت قبل ما ينبعت الرابط.
+<h2>المادة ٣ • القوة القاهرة</h2>
+يُقبل انقطاع الإنترنت عذراً للتأجيل، إلا إذا بعتلنا عالواتساب «النت مقطوع».
+<section><b>المادة ٤ • الشرط الجزائي</b><br>كل «بعدين» عليها عزومة منسف بالجميد الكركي. وإذا حكيت «أي رابط؟» بعد كل هالحكي، بتنضاف كنافة.</section>
+<p>الرابط الوحيد اللي استدعى كل هالورق<br><a dir="ltr" href="https://moqleh.github.io/taqaodi/">https://moqleh.github.io/taqaodi/</a></p>
+<footer><div><b>محمد العقلة</b><br>وقّعت. دورك.</div><div><b>صاحب الدعوة</b><br>بستنى الرابط من مصدر موثوق.</div></footer>
+<small>اتفاقية هزلية بين أصحاب، غير ملزمة قانونياً. المنسف حسب الأصول والعادات.</small>
+</article><nav><a href="https://moqleh.github.io/taqaodi/">خلص يا محمد، رح أجرّبه 😂</a><button id="copy">نسخ النص للواتساب</button></nav><output id="msg" aria-live="polite"></output><textarea hidden readonly id="fallback" aria-label="نص الاتفاقية"></textarea></main>
+<script>
+if(location.hash.length>1){try{
+const name=new TextDecoder().decode(Uint8Array.from(atob(location.hash.slice(1)),c=>c.charCodeAt(0)));
+if(/^[ء-ي ]{2,40}$/.test(name)){
+const walker=document.createTreeWalker(document.querySelector('#letter'),NodeFilter.SHOW_TEXT);
+while(walker.nextNode())walker.currentNode.nodeValue=walker.currentNode.nodeValue.replaceAll('صاحب الدعوة',name).replaceAll('صاحبنا',name.split(' ')[0]);
+document.title=name+' • تصريح فتح الرابط';
+}
+}catch{}}
+
+document.querySelector('#copy').onclick=async()=>{
+const value=document.querySelector('#letter').innerText, msg=document.querySelector('#msg'),field=document.querySelector('#fallback');
+try{await navigator.clipboard.writeText(value);msg.textContent='تم النسخ. الصق النص في واتساب.'}catch{field.hidden=false;field.value=value;field.select();msg.textContent='اختر نسخ من النص المحدّد أدناه.'}
+}
+</script></html>

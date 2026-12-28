@@ -48,7 +48,7 @@ html[dir=rtl] #faq h2::before{content:"؟"}
 #faq .answer a{display:inline-block;margin-top:10px;color:var(--gold)}
 #faq .answer b{display:block;margin-bottom:6px}
 }
-a.brand,footer a[href^="https://moqleh.github.io/"]{color:inherit;text-decoration:none;display:inline-flex;align-items:center;gap:8px;min-height:44px}a.brand:hover,footer a:hover{color:var(--gold);text-decoration:underline;text-underline-offset:4px}</style><body class="dark"><script>try{if(localStorage.getItem('taqaodi.theme')==='light')document.body.classList.remove('dark')}catch{}</script>
+a.brand,footer a[href^="https://moqleh.github.io/"]{color:inherit;text-decoration:none;display:inline-flex;align-items:center;gap:8px;min-height:44px}a.brand:hover,footer a:hover{color:var(--gold);text-decoration:underline;text-underline-offset:4px}#compare{margin-top:16px;background:#0b322f!important;border-color:#78ae99!important}#compare summary{color:#ffda99}#compare details{background:transparent;padding:8px;border:0}#compare input{background:#fff;color:#102f2b;width:100%;font-size:16px}#compare .duo{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:12px;margin-block:14px}#compare .line{flex-wrap:wrap;gap:6px}#compare .line b{unicode-bidi:plaintext;color:#aef1d2}#compare label{color:#fff}@media print{#card #out #compare{display:none}}</style><body class="dark"><script>try{if(localStorage.getItem('taqaodi.theme')==='light')document.body.classList.remove('dark')}catch{}</script>
 <main><header><a class=brand href="https://moqleh.github.io/mohammed-al-oqleh-official/" title="موقع محمد العقلة الرسمي · Mohammed Al-Oqleh"><svg class=seal viewBox="0 0 30 30" fill="none" stroke="#f7d08a" stroke-width="2"><path d="M4 22h22M7 18a8 8 0 0 1 16 0M15 3v4M3 9l3 3M27 9l-3 3M9 26h12"/></svg><span data-t="تقاعدي|Taqaodi"></span></a><nav><button id=theme></button><button id=lang>EN</button></nav></header>
 <div class=intro><span data-t="الضمان الاجتماعي • الأردن فقط　／　تجريبي|Social Security • Jordan only　／　Beta"></span><h1 data-t="كم رح يكون راتبك التقاعدي؟|Estimate your monthly pension"></h1><p data-t="لمشتركي الضمان الاجتماعي الأردني داخل المملكة وخارجها. بدون تسجيل أو رفع ملفات.|For members of Jordan’s Social Security system, in Jordan and abroad. No sign-up or uploads."></p></div>
 <div class=layout><form id=f novalidate autocomplete=off><nav id="progress"><span data-t="1 · بياناتك|1 · About you"></span><span data-t="2 · الاشتراكات|2 · Coverage"></span><span data-t="3 · الراتب|3 · Wage"></span></nav><div class=line><h2 class=step><b>1</b><span data-t="نوع التقاعد وبياناتك|Retirement type and personal details"></span></h2><button type=button id=demo data-t="جرّب مثالاً|Try an example"></button></div><fieldset><legend data-t="نوع التقاعد|Retirement type"></legend><div class="tabs"><label><input type=radio name=plan id=early checked><span data-t="تقاعد مبكر|Early retirement"></span></label><label><input type=radio name=plan id=old><span data-t="تقاعد وجوبي (الشيخوخة)|Mandatory (old-age)"></span></label></div><small data-t="اختر النوع لحساب أقرب موعد متوقع وفق العمر ومدة الاشتراك.|Select a type to estimate the earliest date based on age and contributions."></small></fieldset><div id=fields></div>
@@ -348,6 +348,34 @@ for(const item of document.querySelectorAll('#faq details')){
  while(item.firstElementChild.nextSibling)answer.append(item.firstElementChild.nextSibling);
  item.append(answer);
 }
+function comparePanel(a,p){
+ const panel=document.createElement('details');panel.id='compare';
+ const pair=(id,label,type='text')=>'<label>'+t(label)+'<input id="'+id+'" type="'+type+'" dir="ltr" '+(type==='text'?'inputmode="decimal"':'')+' autocomplete="off"></label>';
+ panel.innerHTML='<summary>'+t('قارن مع حاسبة الضمان ومشروع 2026|Compare with SSC and the 2026 bill')+'</summary><p>'+t('أدخل نتائج الضمان لنفس البيانات. تأكد أن المبالغ تشمل نفس الزيادات والخصومات. هذه مقارنة يدوية، ولا نحسب المشروع تلقائياً.|Enter SSC results for identical inputs and the same additions and deductions. This is a manual comparison, not an automatic bill calculation.')+'</p><a href="https://www.ssc.gov.jo/pincal/" target="_blank" rel="noopener noreferrer">'+t('افتح حاسبة الضمان ↗|Open SSC calculator ↗')+'</a>'+
+ row('تقدير تقاعدي الجزئي|Taqaodi subtotal',money(a.subtotalFils)+' JOD')+
+ row('موعد تقاعدي المتوقع|Projected date',p.asOf)+row('الاشتراكات الفعلية المتوقعة|Projected actual contributions',p.actual)+
+ '<div class="duo">'+pair('sscNow','الضمان • القانون الحالي (د.أ)|SSC • current law (JOD)')+pair('sscBill','الضمان • مشروع 2026 (د.أ)|SSC • 2026 bill (JOD)')+'</div>'+
+ '<div id="delta" aria-live="polite"></div><details><summary>'+t('قارن المواعيد والاشتراكات أيضاً|Compare dates and contributions too')+'</summary><div class="duo">'+pair('dtNow','موعد الحالي|Current date of retirement','date')+pair('dtBill','موعد المشروع|Bill date of retirement','date')+pair('ctNow','اشتراكات الحالي بالأشهر|Current contribution months')+pair('ctBill','اشتراكات المشروع بالأشهر|Bill contribution months')+'</div><div id="timeDiff" aria-live="polite"></div></details>';
+ $('out').append(panel);
+ const ids=['sscNow','sscBill','dtNow','dtBill','ctNow','ctBill'];
+ function update(){
+ const [n,b,d,e,i,j]=ids.map(id=>norm(v(id)));
+ const x=fils(n),y=fils(b),valid=z=>Number.isSafeInteger(z)&&z>0&&z<1e11;
+ const diff=(z,pos,neg,unit)=>z===0?t('متساويان|Equal'):t(z>0?pos:neg)+' '+(unit===' JOD'?money(Math.abs(z)):Math.abs(z))+unit;
+ const cash=z=>diff(z,'أعلى|Higher by','أقل|Lower by',' JOD');
+ let s='';
+ if(n&&valid(x))s+=row('تقاعدي مقارنة بالضمان الحالي|Taqaodi vs current SSC',cash(a.subtotalFils-x));
+ if((n&&!valid(x))||(b&&!valid(y)))s+='<p>'+t('أدخل مبلغاً موجباً حتى 3 منازل عشرية.|Enter a positive amount with up to 3 decimals.')+'</p>';
+ else if(n&&b)s+=row('المشروع مقابل الحالي شهرياً|Bill vs current per month',cash(y-x))+row('الفرق على 12 شهراً|Difference over 12 months',cash(12*(y-x)));
+ else s+='<p>'+t('أدخل المبلغين لعرض فرق المشروع عن الحالي.|Enter both amounts to compare the bill with current law.')+'</p>';
+ $('delta').innerHTML=s;
+ let u='';
+ if(d&&e)u+=row('موعد المشروع مقارنة بالحالي|Bill retirement vs current',diff((Date.parse(e)-Date.parse(d))/86400000,'أبعد بمقدار|Later by','أبكر بمقدار|Earlier by',t(' يوم| days')));
+ if(i&&j)u+=/^\d{1,4}$/.test(i)&&/^\d{1,4}$/.test(j)?row('اشتراكات المشروع مقارنة بالحالي|Bill vs current contributions',diff(+j-i,'أكثر بمقدار|More by','أقل بمقدار|Fewer by',t(' شهر| months'))):t('أدخل أشهراً صحيحة.|Use whole months.');
+ $('timeDiff').innerHTML=u;
+ }
+ panel.oninput=update;update()
+}
 function render(){
  paint();
  $('print').hidden=true;
@@ -386,8 +414,10 @@ function render(){
  if(a.projection)s+='<p>'+t('قد يتغيّر الموعد والمبلغ إذا تغيّرت شروط التقاعد.|Projection assumes unchanged rules.')+'</p>';
  if(ok)s+='</details>';
  $('out').innerHTML=s+'<small>'+t('تقدير مستقل • مشروع 2026 مستبعد • مراجعة 28 ديسمبر 2026|Independent estimate • 2026 draft excluded • Reviewed 28 Dec 2026')+'</small>';
+ if(ok)comparePanel(a,p);
 }
 function translate(){
+ const saved=[...document.querySelectorAll('#compare input')].map(x=>[x.id,x.value]),opened=[...document.querySelectorAll('#compare,#compare details')].map(x=>x.open);
  document.title=t('تقاعدي • حاسبة الضمان الأردني|Taqaodi • Jordan Pension Calculator');
  document.querySelectorAll('.noteLink').forEach(x=>x.href='note.html?lang='+(en?'en':'ar'));
  $('validation').textContent='';
@@ -395,6 +425,7 @@ function translate(){
  document.documentElement.lang=en?'en':'ar';document.documentElement.dir=en?'ltr':'rtl';
  document.querySelectorAll('[data-t]').forEach(x=>x.textContent=t(x.dataset.t));
  $('lang').textContent=en?'عربي':'EN';$('theme').textContent=t(document.body.classList.contains('dark')?'☀ فاتح|☀ Light':'☾ داكن|☾ Dark');sync();render();
+ if($('compare')&&saved.length){saved.forEach(([id,val])=>$(id).value=val);document.querySelectorAll('#compare,#compare details').forEach((x,i)=>x.open=opened[i]);$('compare').oninput()}
 }
 $('lang').onclick=()=>{en=!en;try{window.history.replaceState(null,'','?lang='+(en?'en':'ar'))}catch{}translate()};$('theme').onclick=()=>{const dark=document.body.classList.toggle('dark');try{localStorage.setItem('taqaodi.theme',dark?'dark':'light')}catch{}translate()};
 function resetError(){

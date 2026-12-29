@@ -150,8 +150,7 @@ calculate.generalBase=generalBase;
 if(typeof module!=='undefined')module.exports=calculate;
 </script><script>
 const $=i=>document.getElementById(i),v=i=>$(i).value,t=s=>s.split('|')[+en]||s;
-function language(){const q=new URLSearchParams(location.search).get('lang');if(q)return q==='en';try{return localStorage.getItem('moLang')==='en'}catch{return false}}
-let en=language(),show=false,example=false;
+let en=new URLSearchParams(location.search).get('lang')==='en',show=false,example=false;
 
 const fields=[
 ['category','الفئة|Category',[['ordinary','مدني • عام أو انتقالي|Civilian • general or transitional'],['hazardous','المهن الخطرة فقط|Hazardous occupations only'],['other','حالة خاصة أو غير متأكد|Other or unsure']],1],

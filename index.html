@@ -169,7 +169,7 @@ const fields=[
 ['ended','هل ستنتهي خدمتك قبل شهر طلب التقاعد؟|Will service have ended before the application month?',[['no','لا أو لست متأكداً|No or unsure'],['yes','نعم|Yes']],1],
 ['hm','أشهر المهنة الخطرة خلال آخر عشر سنوات قبل الطلب|Hazardous months in the ten years before application','numeric',1],
 ['verified','تحقّقت من اعتماد المهنة والمدة لدى الضمان|Occupation and period confirmed by SSC','check',1],
-['mode','طريقة إدخال الأجر|Wage method',[['fixed','تقدير بأجر ثابت|Constant wage assumption'],['series','أجور من الكشف|Statement history']]],
+['mode','طريقة إدخال الأجر|Wage method',[['fixed','تقدير بأجر ثابت|Constant wage assumption'],['year','راتب شهري لكل سنة|Monthly wage by year'],['series','راتب لكل شهر من الكشف|One wage per month']]],
 ['salary','الأجر المسجّل (د.أ)|Insured wage (JOD)','decimal'],
 ['history','الأجور من الأقدم للأحدث، مفصولة بمسافات، دون فواصل آلاف|Wages oldest first, separated by spaces, no thousands separators','text',1]
 ];
@@ -288,6 +288,27 @@ function extra(){
  const delta=monthIndex(v('asOf'))-monthIndex(v('cutoff'));
  return v('continue')==='yes'?Math.max(0,delta-1):0;
 }
+$('history').required=false;
+$('count').setAttribute('aria-live','polite');
+$('lhistory').insertAdjacentHTML('afterend','<div class="full" id="wageActions"><button type="button" id="yearPick"></button> <button type="button" id="samePay"></button></div>');
+function wageEntries(){return norm(v('history')).split(/\s+/).filter(Boolean).map(fils)}
+function wageFeedback(size){
+ const yearly=v('mode')==='year',entries=wageEntries(),n=entries.length,months=n*(yearly?12:1),bad=entries.findIndex(x=>!Number.isSafeInteger(x)||x<=0||x>1000000000);
+ $('lhistory').querySelector('span').textContent=yearly?t('الراتب الشهري لكل 12 اشتراكاً، من الأقدم للأحدث|Monthly wage for each 12 contributions, oldest first'):t('الراتب لكل شهر، من الأقدم للأحدث|Wage for each month, oldest first');
+ $('history').placeholder=yearly?Array(size/12).fill('3950').join('\n'):'3800 3850 3950 …';
+ $('helphistory').textContent=(yearly?t('كل سطر يمثّل 12 شهر اشتراك بنفس الراتب. إذا تغيّر الراتب خلالها استخدم الإدخال الشهري. |Each entry covers 12 contributions at the same wage. Use monthly entry if it changed. '):t('كل رقم يمثّل شهراً واحداً. |Each entry covers one month. '))+t('افصل بمسافة أو سطر وتجاوز أشهر الانقطاع. نفترض استمرار آخر أجر مستقبلاً.|Separate by spaces or lines, skip gaps. The last wage continues in future.');
+ const error=bad>=0?t('صحّح الراتب رقم |Check entry ')+(bad+1)+t(' واكتب مبلغاً موجباً حتى 3 منازل عشرية.|. Use a positive amount with up to 3 decimals.'):months===size?'':(months<size?t('المتبقي |Remaining '):t('احذف الزائد |Remove '))+Math.abs(size-months)/(yearly?12:1)+(yearly?t(' من خانات السنوات| yearly entries (monthly amounts)'):t(' من خانات الأشهر| monthly entries'));
+ $('count').textContent=t('غطّيت |Covered ')+months+t(' من | of ')+size+t(' شهر • | months • ')+(error||t('✓ اكتمل العدد|✓ Complete'));
+ $('count').style.cssText='display:block;color:var(--gold);margin-top:6px';
+ $('yearPick').hidden=yearly||!n||n>size/12;
+ $('yearPick').textContent=t('كل رقم يمثّل سنة؟ بدّل للإدخال السنوي|One entry per year? Switch to yearly');
+ $('samePay').hidden=!n||bad>=0||!entries.every(x=>x===entries[0]);
+ $('samePay').textContent=t('استخدم راتباً ثابتاً لكل الفترة بقيمة |Use a fixed monthly wage of ')+(entries[0]/1000);
+ $('wageActions').hidden=v('mode')==='fixed'||($('yearPick').hidden&&$('samePay').hidden);
+ return error;
+}
+$('yearPick').onclick=()=>{$('mode').value='year';stepTo(3)};
+$('samePay').onclick=()=>{$('salary').value=String(wageEntries()[0]/1000);$('mode').value='fixed';stepTo(3)};
 function sync(){
  const isOld=$('old').checked;
  if(isOld&&v('category')==='hazardous')$('category').value='ordinary';
@@ -300,14 +321,14 @@ function sync(){
  if(!manual&&!v('asOf')&&v('birth')&&v('first')&&v('actual')&&v('total')&&v('cutoff')&&!Number.isFinite(priorValue()))$('when').textContent=t('نحتاج عدد أشهر الاشتراك حتى نهاية شباط 2014 لتحديد الموعد. أدخله في الخانة أعلاه.|Enter your contribution count through February 2014 above to determine the date.');
  $('forecast').textContent=v('asOf')&&v('cutoff')&&v('asOf').slice(0,7)>=v('cutoff')?t('الاشتراكات الإضافية المتوقعة • |Projected additional months • ')+extra():'';
 
- const haz=v('category')==='hazardous',list=v('mode')==='series',old=isOld;
+ const haz=v('category')==='hazardous',list=v('mode')!=='fixed',old=isOld;
  const hide=(id,h)=>{$('l'+id).hidden=$(id).disabled=!!h};
  const past=v('first')&&v('first')<'2014-03-01';
  
  hide('unknown',!past);hide('prior',!past||$('unknown').checked);$('prior').required=!Number.isFinite(priorValue());
  $('maximum').textContent=past?t('إذا لم تنقطع عن الاشتراك، فالعدد |If continuously covered, the count is ')+(monthIndex('2014-03')-monthIndex(v('first')))+t(' شهراً.| months.'):'';
  hide('ended',old);hide('hm',!haz);hide('verified',!haz);hide('salary',list);hide('history',!list);
- $('count').textContent=t('المطلوب من الكشف |Required entries ')+(old?48:60);
+ wageFeedback(old?48:60);
  return old?48:60;
 }
 function parse(){
@@ -315,9 +336,9 @@ function parse(){
  for(const id of ['category','sex','birth','first','asOf'])p[id]=v(id);
  for(const id of ['actual','total','dependents'])p[id]=number(id);
  p.prior=priorValue();p.hazardMonths=number('hm');p.occupationVerified=$('verified').checked;p.ended=v('ended')==='yes';
- p.wages=v('mode')==='series'?norm(v('history')).split(/\s+/).map(fils):Array(size).fill(fils(norm(v('salary'))));
+ p.wages=v('mode')!=='fixed'?wageEntries().flatMap(x=>Array(v('mode')==='year'?12:1).fill(x)):Array(size).fill(fils(norm(v('salary'))));
  p.added=extra();p.actual+=p.added;p.total+=p.added;
- if(p.added&&v('mode')==='series'&&p.wages.length===size)p.wages=p.wages.concat(Array(Math.min(size,p.added)).fill(p.wages.at(-1))).slice(-size);
+ if(p.added&&v('mode')!=='fixed'&&p.wages.length===size)p.wages=p.wages.concat(Array(Math.min(size,p.added)).fill(p.wages.at(-1))).slice(-size);
  return p
 }
 const money=x=>(x/1000).toLocaleString('en-US',{minimumFractionDigits:3,maximumFractionDigits:3}),row=(l,x)=>'<div class=line><span>'+t(l)+'</span><b dir=ltr>'+x+'</b></div>';
@@ -510,6 +531,7 @@ $('f').onsubmit=e=>{
  if(!v('asOf'))return problem($('when').textContent||t('لم نتمكن من تحديد موعد. راجع بياناتك.|Unable to determine a date. Check your entries.'),v('category')==='hazardous'?$('verified'):v('category')==='other'?$('category'):$('old').checked?$('actual'):$('old'));
  if($('old').checked!==(v('asOf')>=birthday(v('sex')==='F'?55:60)))return problem(t('التاريخ اليدوي لا يتوافق مع نوع التقاعد. غيّر التاريخ أو النوع.|Manual date does not match the retirement type. Change the date or type.'),$('asOf'));
  if(page===2)return stepTo(3);
+ if(v('mode')!=='fixed'&&wageFeedback($('old').checked?48:60))return problem($('count').textContent,$('history'));
  if(v('mode')==='fixed'&&!(fils(norm(v('salary')))>0))return problem(t('أدخل أجراً موجباً بالدينار، مثلاً 1000 أو 1000.500.|Enter a positive wage in JOD, such as 1000 or 1000.500.'),$('salary'));
  show=true;render();reveal($('card'))
  }catch(err){show=false;problem(t('تعذّر إكمال التقدير. راجع البيانات وجرّب مجدداً. لم تُمسح مدخلاتك.|Unable to calculate. Check your entries and retry. Your inputs are still here.'));console.error(err)}
